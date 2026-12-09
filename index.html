@@ -1,0 +1,569 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إلى جنات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, rgba(62, 22, 39, 0.78), rgba(11, 6, 9, 0.94)),
+        url("1.jpg") center center / cover no-repeat fixed;
+      color: #fff3f7;
+      font-family: 'Amiri', Georgia, serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+      overflow-x: hidden;
+    }
+
+    /* شاشة كلمة السر */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background:
+        radial-gradient(circle at top, rgba(45, 18, 30, 0.94), rgba(10, 6, 9, 0.98)),
+        url("1.jpg") center center / cover no-repeat;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .lock-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 370px;
+      background: rgba(24, 12, 18, 0.9);
+      border: 1px solid rgba(255, 182, 203, 0.35);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+    }
+
+    .lock-title {
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+      color: #ffe3ec;
+    }
+
+    .lock-sub {
+      font-size: 1.05rem;
+      color: #dfb8c5;
+      margin-bottom: 18px;
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 182, 203, 0.35);
+      background: rgba(12, 6, 9, 0.82);
+      color: #fff5f8;
+      font-family: inherit;
+      font-size: 1.15rem;
+      text-align: center;
+      letter-spacing: 3px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .lock-input:focus {
+      border-color: #ff94b6;
+    }
+
+    .lock-btn {
+      width: 100%;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #c9567d, #8f3253);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.12rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .lock-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .lock-error {
+      min-height: 24px;
+      margin-top: 10px;
+      font-size: 0.98rem;
+      color: #ff8aa8;
+    }
+
+    .music-btn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 30;
+      background: rgba(28, 13, 21, 0.85);
+      color: #ffe6ee;
+      border: 1px solid rgba(255, 182, 203, 0.42);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: 'Amiri', serif;
+      font-size: 0.98rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.2s ease, background 0.2s ease;
+      display: none;
+    }
+
+    .music-btn.visible {
+      display: inline-block;
+    }
+
+    .music-btn:hover {
+      background: rgba(52, 22, 37, 0.95);
+      transform: translateY(-1px);
+    }
+
+    /* المحتوى بعد كلمة السر */
+    .unlocked-area {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .unlocked-area.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* مرحلة الصندوق المغلق */
+    .gift-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .gift-stage.hide {
+      opacity: 0;
+      transform: scale(0.9);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .gift-hint {
+      font-size: 1.45rem;
+      color: #ffe1ea;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .gift-sub {
+      font-size: 1.05rem;
+      color: #e4bcc9;
+    }
+
+    .gift-box-btn {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      animation: floatPulse 2.2s ease-in-out infinite;
+    }
+
+    .gift-box-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .box-lid {
+      position: absolute;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 138px;
+      height: 34px;
+      background: linear-gradient(135deg, #e06c92, #a8385e);
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      z-index: 3;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    .box-lid::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 100%;
+      background: linear-gradient(180deg, #ffd480, #d69e36);
+    }
+
+    .box-body {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 124px;
+      height: 94px;
+      background: linear-gradient(160deg, #c94e78, #7e2444);
+      border-radius: 0 0 14px 14px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65);
+      z-index: 2;
+    }
+
+    .box-body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 100%;
+      background: linear-gradient(180deg, #ffd480, #c48b25);
+    }
+
+    .box-bow {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 54px;
+      height: 22px;
+      z-index: 4;
+    }
+
+    .box-bow::before,
+    .box-bow::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      width: 24px;
+      height: 18px;
+      border: 4px solid #ffd480;
+      border-radius: 50%;
+    }
+
+    .box-bow::before {
+      left: 1px;
+      transform: rotate(-18deg);
+    }
+
+    .box-bow::after {
+      right: 1px;
+      transform: rotate(18deg);
+    }
+
+    /* كارت الرسالة بعد فتح الصندوق */
+    .letter-card {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(22, 11, 17, 0.86);
+      border: 1px solid rgba(255, 188, 208, 0.34);
+      border-radius: 26px;
+      padding: 28px 22px 30px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), 0 0 36px rgba(224, 108, 146, 0.16);
+      backdrop-filter: blur(10px);
+      display: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.97);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .letter-card.show {
+      display: block;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-header {
+      text-align: center;
+      font-size: 1.45rem;
+      color: #ffd6e3;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 188, 208, 0.2);
+    }
+
+    .letter-body {
+      max-height: 64vh;
+      overflow-y: auto;
+      padding: 4px 6px 10px;
+      font-size: 1.26rem;
+      line-height: 2.05;
+      color: #fff2f6;
+      white-space: pre-line;
+      text-align: center;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 166, 193, 0.4) transparent;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.15em;
+      background-color: #ff98b9;
+      margin-right: 3px;
+      vertical-align: middle;
+      animation: blink 0.85s infinite;
+    }
+
+    .actions {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .actions.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .action-btn {
+      background: rgba(255, 152, 185, 0.18);
+      color: #ffe2ec;
+      border: 1px solid rgba(255, 152, 185, 0.45);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: 'Amiri', serif;
+      font-size: 1.02rem;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(255, 152, 185, 0.32);
+      transform: translateY(-1px);
+    }
+
+    @keyframes floatPulse {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    @media (max-width: 440px) {
+      .letter-card {
+        padding: 22px 16px 24px;
+        border-radius: 22px;
+      }
+
+      .letter-body {
+        font-size: 1.12rem;
+        line-height: 1.95;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة كلمة السر -->
+  <section class="lock-screen" id="lock-screen">
+    <div class="lock-card">
+      <h1 class="lock-title">أهلاً بكِ يا جنات</h1>
+      <p class="lock-sub">اكتبي كلمة السر لفتح المفاجأة</p>
+      <input
+        type="password"
+        class="lock-input"
+        id="pass-input"
+        placeholder="•••••••"
+        autocomplete="off"
+        onkeydown="if(event.key==='Enter') checkPassword()"
+      />
+      <button class="lock-btn" onclick="checkPassword()">دخول</button>
+      <p class="lock-error" id="lock-error"></p>
+    </div>
+  </section>
+
+  <audio id="bg-music" src="song.mp3" loop preload="auto"></audio>
+  <button class="music-btn" id="music-btn" onclick="toggleMusic()">♪ تشغيل الموسيقى</button>
+
+  <div class="unlocked-area" id="unlocked-area">
+    <!-- مرحلة صندوق المفاجأة -->
+    <section class="gift-stage" id="gift-stage">
+      <p class="gift-hint">في مفاجأة مستنياكِ هنا</p>
+      <button class="gift-box-btn" id="gift-btn" onclick="openGiftBox()" aria-label="افتحي الصندوق">
+        <div class="box-bow"></div>
+        <div class="box-lid" id="box-lid"></div>
+        <div class="box-body"></div>
+      </button>
+      <p class="gift-sub">اضغطي على الصندوق عشان يتفتح</p>
+    </section>
+
+    <!-- مرحلة الرسالة بعد فتح الصندوق -->
+    <article class="letter-card" id="letter-card">
+      <div class="letter-header">إلى جنات</div>
+      <div class="letter-body" id="letter-scroll">
+        <span id="letter-text"></span><span class="cursor" id="cursor"></span>
+      </div>
+      <div class="actions" id="actions">
+        <button class="action-btn" onclick="startTyping()">إعادة قراءة الرسالة ↺</button>
+        <button class="action-btn" onclick="resetGiftBox()">إغلاق الصندوق</button>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const CORRECT_PASSWORD = "1792007";
+
+    const fullText = `مش عارف والله هتفهمي كلامي ولا لأ
+بس إنتِ يا جنات مختلفة فكل حاجة
+جواكِ طفلة تايهة محتاجة أب حنين عليها
+دماغك صعبة شويتين بس من النوع اللي بتقبل الكلام
+صعب أنصحك بحاجة بس طول ما هي صح هتقبلي نصيحتي
+شخص بيقرب دايماً من ربنا بس أوقات الشيطان يغيره
+محترمة جداً فلبسك بس جواكِ شخصية عايزة تعيش سنها
+شخصية عايزة تجرب كل حاجة
+جواكِ حنية أقسم بالله متتوصفش
+أكتر واحدة أقعد معاها وأبني أحلامي وأشوف نفسي
+أعمل إيه وأقولك وأنا مطمن عشان عارف إنك
+هتفضلي دايماً فظهري وتشجعيني لحد ما أوصل
+شايفك دايماً بنتي قبل ما تكوني أم لبنتي
+شخص دايماً بيغلط بس دايماً بيحاول يصلح غلطه
+محتاجة بس اللي يحتويها ويطبطب عليها
+وياخدها من إيديها يبدأ يعلمها الصح من الغلط
+بس مشكلتك إنك مش عارفة إنتِ عايزة إيه
+بحبك اوووي والله ي جنتي وان شاء الله هكون ليكي السند ودائماً هبقا جمبك ومطمنك بحبك اوووي ي بنوتي 🌚🥺`;
+
+    const lockScreen = document.getElementById("lock-screen");
+    const passInput = document.getElementById("pass-input");
+    const lockError = document.getElementById("lock-error");
+    const unlockedArea = document.getElementById("unlocked-area");
+    const giftStage = document.getElementById("gift-stage");
+    const boxLid = document.getElementById("box-lid");
+    const letterCard = document.getElementById("letter-card");
+    const letterText = document.getElementById("letter-text");
+    const letterScroll = document.getElementById("letter-scroll");
+    const actionsEl = document.getElementById("actions");
+    const audioEl = document.getElementById("bg-music");
+    const musicBtn = document.getElementById("music-btn");
+
+    let typingTimer = null;
+    let isPlaying = false;
+
+    function updateMusicLabel() {
+      musicBtn.textContent = isPlaying ? "❚❚ إيقاف الموسيقى" : "♪ تشغيل الموسيقى";
+    }
+
+    function playMusic() {
+      audioEl.play().then(() => {
+        isPlaying = true;
+        updateMusicLabel();
+      }).catch(() => {});
+    }
+
+    function toggleMusic() {
+      if (audioEl.paused) {
+        playMusic();
+      } else {
+        audioEl.pause();
+        isPlaying = false;
+        updateMusicLabel();
+      }
+    }
+
+    function startTyping() {
+      clearTimeout(typingTimer);
+      letterText.textContent = "";
+      letterScroll.scrollTop = 0;
+      actionsEl.classList.remove("show");
+
+      let i = 0;
+      function typeChar() {
+        if (i < fullText.length) {
+          const ch = fullText.charAt(i);
+          letterText.textContent += ch;
+          i++;
+          letterScroll.scrollTop = letterScroll.scrollHeight;
+          const delay = ch === "\n" ? 240 : 42;
+          typingTimer = setTimeout(typeChar, delay);
+        } else {
+          actionsEl.classList.add("show");
+        }
+      }
+
+      typeChar();
+    }
+
+    function openGiftBox() {
+      playMusic();
+      boxLid.style.transform = "translate(-50%, -44px) rotate(-14deg)";
+      boxLid.style.opacity = "0";
+
+      setTimeout(() => {
+        giftStage.classList.add("hide");
+        letterCard.classList.add("show");
+        startTyping();
+      }, 420);
+    }
+
+    function resetGiftBox() {
+      clearTimeout(typingTimer);
+      letterCard.classList.remove("show");
+      actionsEl.classList.remove("show");
+      letterText.textContent = "";
+
+      setTimeout(() => {
+        giftStage.classList.remove("hide");
+        boxLid.style.transform = "translateX(-50%)";
+        boxLid.style.opacity = "1";
+      }, 250);
+    }
+
+    function checkPassword() {
+      const entered = passInput.value.trim();
+      if (entered === CORRECT_PASSWORD) {
+        lockError.textContent = "";
+        lockScreen.classList.add("hidden");
+        unlockedArea.classList.add("show");
+        musicBtn.classList.add("visible");
+        playMusic();
+      } else {
+        lockError.textContent = "كلمة السر غير صحيحة، حاولي مرة أخرى";
+        passInput.value = "";
+        passInput.focus();
+      }
+    }
+  </script>
+
+</body>
+</html>
