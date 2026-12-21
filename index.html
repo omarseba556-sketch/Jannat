@@ -1,0 +1,336 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أنا لحبيبي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #1a0b12 0%, #3d1224 45%, #160910 100%);
+      color: #fff;
+      overflow-x: hidden;
+      position: relative;
+      padding: 20px;
+    }
+    .hearts-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .heart {
+      position: absolute;
+      bottom: -20px;
+      color: rgba(255, 117, 143, 0.35);
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(-110vh) scale(1.4) rotate(25deg); opacity: 0; }
+    }
+    .lock-screen {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 180, 195, 0.25);
+      border-radius: 26px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+    .lock-screen h2 { font-size: 1.45rem; color: #ffd6de; margin-bottom: 8px; }
+    .lock-screen p { font-size: 0.9rem; color: rgba(255, 220, 228, 0.78); margin-bottom: 18px; }
+    .lock-screen input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 180, 195, 0.35);
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .lock-screen button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff4d6d, #ff8fa3);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .error-msg { color: #ff9aa9; font-size: 0.85rem; min-height: 22px; margin-top: 8px; }
+    .card {
+      display: none;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 395px;
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 180, 195, 0.22);
+      border-radius: 28px;
+      padding: 24px 22px 28px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(255, 77, 109, 0.15);
+      animation: fadeIn 0.7s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .photo-wrap {
+      width: 100%;
+      height: 280px;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 2px solid rgba(255, 180, 195, 0.3);
+    }
+    .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .title { font-size: 1.65rem; font-weight: 700; color: #ffd6de; margin-bottom: 4px; }
+    .days-badge {
+      display: inline-block;
+      background: rgba(255, 77, 109, 0.22);
+      border: 1px solid rgba(255, 180, 195, 0.3);
+      color: #ffe3e9;
+      font-size: 0.85rem;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .secret-note {
+      background: rgba(0, 0, 0, 0.22);
+      border-right: 3px solid #ff758f;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+      font-size: 0.94rem;
+      line-height: 1.85;
+      color: #fff0f3;
+      text-align: right;
+      min-height: 92px;
+    }
+    .cursor::after {
+      content: "|";
+      margin-right: 2px;
+      animation: blink 0.8s infinite;
+      color: #ff8fa3;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .player {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 180, 195, 0.18);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      cursor: pointer;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff758f, #ffb3c1);
+      border-radius: 10px;
+    }
+    .times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 12px;
+      direction: ltr;
+    }
+    .play-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #ff4d6d, #ff8fa3);
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hearts-container" id="hearts"></div>
+
+  <section class="lock-screen" id="lockScreen">
+    <h2>الصفحة دي ليكي إنتي بس</h2>
+    <p>اكتبي الباسورد عشان تفتحي الرسالة والأغنية</p>
+    <input type="password" id="passInput" placeholder="الباسورد..." />
+    <button id="unlockBtn">افتح الصفحة</button>
+    <div class="error-msg" id="errorMsg"></div>
+  </section>
+
+  <main class="card" id="mainCard">
+    <div class="photo-wrap">
+      <img src="mpj1.jpg" alt="أنا لحبيبي">
+    </div>
+
+    <h1 class="title">أنا لحبيبي</h1>
+    <div class="days-badge" id="daysBadge">مع بعض من 17 أغسطس</div>
+
+    <div class="secret-note cursor" id="secretNote"></div>
+
+    <div class="player">
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="times">
+        <span id="currentTime">0:00</span>
+        <span id="duration">0:00</span>
+      </div>
+      <button class="play-btn" id="playBtn" aria-label="تشغيل أو إيقاف">▶</button>
+    </div>
+
+    <audio id="audio" src="song.mp3" preload="metadata"></audio>
+  </main>
+
+  <script>
+    const PASS = "1792007";
+    const MESSAGE = "حقك عليا عن اي حاجه عملتها بصي ي جنات انا مش عايزك تحسي احساس غلط مني انا بعيد عنك عشان كدا مش عارف اوصلك احساسي واسف وحقك عليا بجد 😔";
+
+    const lockScreen = document.getElementById('lockScreen');
+    const mainCard = document.getElementById('mainCard');
+    const passInput = document.getElementById('passInput');
+    const unlockBtn = document.getElementById('unlockBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const secretNote = document.getElementById('secretNote');
+
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const progressBar = document.getElementById('progressBar');
+    const progressFill = document.getElementById('progressFill');
+    const currentTimeEl = document.getElementById('currentTime');
+    const durationEl = document.getElementById('duration');
+    const daysBadge = document.getElementById('daysBadge');
+
+    const startDate = new Date('2026-08-17T00:00:00');
+    const diffDays = Math.max(0, Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
+    daysBadge.textContent = `بقالنا ${diffDays} يوم سوا`;
+
+    let typingStarted = false;
+    function typeMessage() {
+      if (typingStarted) return;
+      typingStarted = true;
+      secretNote.textContent = "";
+      const chars = Array.from(MESSAGE);
+      let i = 0;
+
+      function step() {
+        if (i < chars.length) {
+          secretNote.textContent += chars[i];
+          i++;
+          setTimeout(step, 55);
+        } else {
+          secretNote.classList.remove('cursor');
+        }
+      }
+      step();
+    }
+
+    function unlock() {
+      if (passInput.value.trim() === PASS) {
+        lockScreen.style.display = 'none';
+        mainCard.style.display = 'block';
+        typeMessage();
+        audio.play().then(() => {
+          playBtn.textContent = '⏸';
+        }).catch(() => {});
+      } else {
+        errorMsg.textContent = 'الباسورد مش مظبوط، جربي تاني';
+      }
+    }
+
+    unlockBtn.addEventListener('click', unlock);
+    passInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') unlock();
+    });
+
+    function formatTime(sec) {
+      if (isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play();
+        playBtn.textContent = '⏸';
+      } else {
+        audio.pause();
+        playBtn.textContent = '▶';
+      }
+    });
+
+    audio.addEventListener('loadedmetadata', () => {
+      durationEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      const percent = (audio.currentTime / audio.duration) * 100 || 0;
+      progressFill.style.width = `${percent}%`;
+      currentTimeEl.textContent = formatTime(audio.currentTime);
+    });
+
+    audio.addEventListener('ended', () => {
+      playBtn.textContent = '▶';
+      progressFill.style.width = '0%';
+    });
+
+    progressBar.addEventListener('click', (e) => {
+      const rect = progressBar.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      if (audio.duration) {
+        audio.currentTime = (clickX / rect.width) * audio.duration;
+      }
+    });
+
+    const heartsContainer = document.getElementById('hearts');
+    for (let i = 0; i < 18; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.textContent = '❤';
+      heart.style.left = `${Math.random() * 100}%`;
+      heart.style.fontSize = `${12 + Math.random() * 18}px`;
+      heart.style.animationDuration = `${8 + Math.random() * 10}s`;
+      heart.style.animationDelay = `${Math.random() * 8}s`;
+      heartsContainer.appendChild(heart);
+    }
+  </script>
+
+</body>
+</html>
